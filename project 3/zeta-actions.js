@@ -5,6 +5,13 @@
 
 /* ============================== ACTIONS ============================== */
 function currentMag(){ const w=WEAPONS[P.weapon]; if(w.melee) return Infinity; return P.mags[P.weapon]; }
+/* LIMITED AMMO: per-weapon reserve pools (max = WEAPONS[id].reserve). */
+function resOf(id){ return (P.res&&P.res[id])||0; }
+function resGrant(w){ return Math.min(w.reserve, Math.round(w.reserve*(0.5+Math.random()*0.25))); }
+function addRes(id,amt){ const w=WEAPONS[id]; if(!w||w.melee) return; P.res[id]=Math.min(w.reserve, resOf(id)+amt); }
+function fillMag(id){ const w=WEAPONS[id]; if(!w||w.melee) return;
+  const take=Math.min(w.magsize-P.mags[id], resOf(id));
+  P.mags[id]+=take; P.res[id]=resOf(id)-take; }
 function selectWeapon(w){ if(state!=='playing') return; if(!P.owned[w]) return;
   if(P.weapon===w) return; P.weapon=w; P.reload=0; SFX.switch(); updateHUD(); }
 function cycleWeapon(dir=1){
@@ -13,6 +20,31 @@ function cycleWeapon(dir=1){
   if(owned.length<2) return;
   const i=owned.indexOf(P.weapon);
   selectWeapon(owned[(i+dir+owned.length)%owned.length]);
+}
+/* FIELD WEAPON TRADE (E): swap the held weapon with a nearby ground weapon crate.
+   Not an inventory cycle — 1/2/3 still switch owned slots. */
+function tradeWeapon(){
+  if(state!=='playing') return;
+  let best=null, bd=1e9;
+  for(const p of pickups){
+    if(!WEAPONS[p.type]) continue;      // weapon crates only, not med/gren/ammo
+    if(p.dropCd>0) continue;            // ignore a just-dropped crate
+    const d=Math.hypot(p.x-P.x,p.y-P.y);
+    if(d>0.85) continue;
+    if(d<bd){ bd=d; best=p; }
+  }
+  if(!best) return;                     // no field weapon in reach -> no-op
+  const F=best.type, H=P.weapon;
+  if(F===H) return;                     // same weapon -> nothing to trade
+  pickups.push({type:H, x:best.x, y:best.y, dropCd:1.0});   // held weapon left on the field
+  if(P.owned[H]){ P.owned[H]=false; P.ownedOrder=P.ownedOrder.filter(w=>w!==H); }
+  if(!P.owned[F]){ P.owned[F]=true; P.ownedOrder.push(F); }
+  if(WEAPONS[F].melee) delete P.mags[F];
+  else if(!P.mags[F]) P.mags[F]=Math.ceil(WEAPONS[F].magsize*(0.6+Math.random()*0.2));
+  if(!WEAPONS[F].melee && resOf(F)<=0) P.res[F]=resGrant(WEAPONS[F]);
+  P.weapon=F; P.reload=0; P.reloadW=null;
+  best.got=true; if(pickups.some(p=>p.got)) pickups=pickups.filter(p=>!p.got);
+  SFX.pickup(); toast('TRADED: '+WEAPONS[H].name+' -> '+WEAPONS[F].name); updateHUD();
 }
 function acquireWeapon(id){
   if(P.owned[id]) return;
@@ -23,7 +55,9 @@ function acquireWeapon(id){
     if(ev){ P.owned[ev]=false; P.ownedOrder=P.ownedOrder.filter(w=>w!==ev); toast('DROPPED: '+WEAPONS[ev].name); }
   }
   P.owned[id]=true; P.ownedOrder.push(id);
-  if(!WEAPONS[id].melee) P.mags[id]=Math.ceil(WEAPONS[id].magsize*(0.6+Math.random()*0.2));
+  if(!WEAPONS[id].melee){
+    if(!P.mags[id]) P.mags[id]=Math.ceil(WEAPONS[id].magsize*(0.6+Math.random()*0.2));
+    if(resOf(id)<=0) P.res[id]=resGrant(WEAPONS[id]); }
   P.weapon=id; updateHUD();
 }
 
@@ -32,6 +66,7 @@ function startReload(){
   if(WEAPONS[P.weapon].melee) return;
   if(P.reload>0) return;
   if(currentMag()>=WEAPONS[P.weapon].magsize) return;
+  if(resOf(P.weapon)<=0) return;            // reserve empty -> nothing to reload
   P.reload=1.0; P.reloadW=P.weapon; SFX.reload();
 }
 function melee(){
@@ -99,7 +134,7 @@ function fireLauncher(){
   projectiles.push({ x:P.x, y:P.y, z:0.3, h:P.h, vx:dx*8, vy:dy*8, vz:0,
                      fuse:1.1, r:2.4, dmg:WEAPONS.launcher.dmg, fromLauncher:true, flat:true });
 }
-function addTracer(ang, dist){ tracers.push({x1:P.x, y1:P.y, x2:P.x+Math.cos(ang)*dist, y2:P.y+Math.sin(ang)*dist, t:0.15}); if(tracers.length>48) tracers.splice(0, tracers.length-48); }
+function addTracer(ang, dist){ const dx=Math.cos(ang), dy=Math.sin(ang); tracers.push({x1:P.x+dx*0.4, y1:P.y+dy*0.4, x2:P.x+dx*dist, y2:P.y+dy*dist, t:0.15}); if(tracers.length>48) tracers.splice(0, tracers.length-48); }
 
 function shoot(){
   if(state!=='playing') return;
@@ -125,7 +160,9 @@ function shoot(){
         if(typeof ww!=='number' && ww.d<d*0.98) continue;
         if(d<bd){ be=e; bd=d; } }
       if(be) hitEnemy(be, w.dmg, bd);
-      addTracer(ang, be?bd:24);
+      const pw=castWall(P.x,P.y,pdx,pdy,1e6);
+      const pl=(typeof pw==='number')?24:pw.d;
+      addTracer(ang, (be&&bd<pl)?bd:pl);
     }
     return;
   }
@@ -150,7 +187,11 @@ function shoot(){
     if(typeof wb!=='number' && wb.d<t*0.98) continue;
     bb=b; bbT=t; }
   if(bb) explodeBarrel(bb);
-  addTracer(P.a, best?bestDist:24);
+  const tw=castWall(P.x,P.y,dx,dy,1e6);
+  let endD=(typeof tw==='number')?24:tw.d;
+  if(best&&bestDist<endD) endD=bestDist;
+  if(bb&&bbT<endD) endD=bbT;
+  addTracer(P.a, endD);
 }
 function hitEnemy(e,dmg){
   e.hp-=dmg; SFX.hit(); flashHit();
@@ -171,15 +212,17 @@ function gameOver(){ setState('over'); }
 
 function tryPickups(){
   for(const p of pickups){
+    if(p.dropCd>0) continue;            // freshly dropped: not grabbable yet
     const d=Math.hypot(p.x-P.x,p.y-P.y);
     if(d>0.85) continue;
-    if(p.type==='rifle'){ acquireWeapon('rifle'); toast('ASSAULT RIFLE'); }
+    if(p.type==='pistol'){ acquireWeapon('pistol'); toast('PISTOL'); }
+    else if(p.type==='rifle'){ acquireWeapon('rifle'); toast('ASSAULT RIFLE'); }
     else if(p.type==='launcher'){ acquireWeapon('launcher'); toast('GRENADE LAUNCHER'); }
     else if(p.type==='shotgun'){ acquireWeapon('shotgun'); toast('SHOTGUN'); }
     else if(p.type==='sword'){ acquireWeapon('sword'); toast('SWORD ACQUIRED'); }
     else if(p.type==='med'){ P.hp=Math.min(P.maxhp,P.hp+35); toast('+35 HEALTH'); }
     else if(p.type==='gren'){ P.grenades=Math.min(9,P.grenades+3); toast('+3 GRENADES'); }
-    else if(p.type==='ammo'){ WEAPON_ORDER.forEach(w=>{ if(P.owned[w] && !WEAPONS[w].melee) P.mags[w]=WEAPONS[w].magsize; }); toast('+AMMO'); }
+    else if(p.type==='ammo'){ WEAPON_ORDER.forEach(w=>{ if(P.owned[w]&&!WEAPONS[w].melee){ addRes(w,resGrant(WEAPONS[w])); fillMag(w); } }); toast('+AMMO'); }
     p.got=true; SFX.pickup();
   }
   if(pickups.some(p=>p.got)) pickups=pickups.filter(p=>!p.got);
@@ -247,11 +290,12 @@ function update(dt){
   if(P.meleeCd>0) P.meleeCd-=dt;
   if(P.grenCd>0) P.grenCd-=dt;
   if(P.meleeSwing>0) P.meleeSwing-=dt;
+  for(const p of pickups) if(p.dropCd>0) p.dropCd-=dt;
   for(const t of tracers) t.t-=dt; tracers=tracers.filter(t=>t.t>0);
   if(toastTimer>0){ toastTimer-=dt; if(toastTimer<=0) toastEl.style.opacity=0; }
   if(P.reload>0){ P.reload-=dt;
     if(P.reload<=0){ P.reload=0;
-      if(P.weapon===P.reloadW) P.mags[P.weapon]=WEAPONS[P.weapon].magsize;
+      if(P.weapon===P.reloadW) fillMag(P.reloadW);   // refill mag from the limited reserve
       P.reloadW=null; } }
 
   if(!document.pointerLockElement){
@@ -298,6 +342,17 @@ function update(dt){
     if(e.kb>0){ e.kb-=dt; }                    // knockback stagger: frozen, no action
     else if(e.kind==='shooter') updateShooter(e, ex, ey, d, dt);
     else updateChaser(e, ex, ey, d, dt);
+    // Stuck guard: an enemy that fails to get meaningfully closer to the player
+    // for STUCK_TIME seconds (e.g. walled in out of reach) is repositioned to a
+    // valid open cell. It's a reposition, not a heal — hp/type are untouched.
+    if(d<e.lastProg-0.3){ e.lastProg=d; e.stuckT=0; }
+    else{ e.stuckT+=dt;
+      if(e.stuckT>=STUCK_TIME){
+        const s=randomOpen(1.5, enemies.filter(o=>o.alive&&o!==e));
+        if(s){ e.x=s.x; e.y=s.y; e.lastProg=Math.hypot(P.x-e.x,P.y-e.y); e.stuckT=0;
+               e.spawn=0.6; toast('AN ENEMY WAS REPOSITIONED'); SFX.pickup(); }
+        else e.stuckT=0;   // no open cell found — retry on a later pass
+      } }
     if(M[e.y|0][e.x|0]===9){ e.alive=false; P.kills++; P.score+=e.score||10; SFX.kill(); continue; }
     const boss=e.kind==='boss';
     if(d < (boss?1.7:1.15)) damagePlayer((boss?26:11)*dt);   // boss hits harder

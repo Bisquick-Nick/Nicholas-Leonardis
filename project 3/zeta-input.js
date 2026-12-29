@@ -29,7 +29,7 @@ function keyName(code){
 const BIND_ROWS=[
   ['forward','Move forward'],['back','Move back'],['left','Strafe left'],['right','Strafe right'],
   ['sprint','Sprint'],['reload','Reload'],['melee','Melee'],['grenade','Throw grenade'],
-  ['weapon1','Weapon 1 · Pistol'],['weapon2','Weapon 2 · Rifle'],['weapon3','Weapon 3 · Launcher'],['swap','Swap weapon'],['pause','Pause']
+  ['weapon1','Weapon 1 · Pistol'],['weapon2','Weapon 2 · Rifle'],['weapon3','Weapon 3 · Launcher'],['swap','Trade weapon (near a ground weapon)'],['pause','Pause']
 ];
 let bindsListener=null, settingsReturn='menu';
 function settingsOpen(){ return !$('settings').classList.contains('hidden'); }
@@ -72,7 +72,7 @@ addEventListener('keydown',e=>{
   if(e.code===binds.weapon1) selectWeapon('pistol');
   if(e.code===binds.weapon2) selectWeapon('rifle');
   if(e.code===binds.weapon3) selectWeapon('launcher');
-  if(e.code===binds.swap) cycleWeapon(1);
+  if(e.code===binds.swap) tradeWeapon();
   if(e.code===binds.pause) togglePause();
   if(e.code==='Escape' && state==='playing') togglePause();
   if(state==='menu' && (e.code==='Enter'||e.code==='Space')) startGame();

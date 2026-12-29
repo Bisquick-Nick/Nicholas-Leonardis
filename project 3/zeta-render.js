@@ -200,7 +200,7 @@ function drawEnemy(it,sx,sh){
   }
 }
 
-const PICKUP_COL={rifle:[120,200,235],launcher:[138,255,156],shotgun:[235,190,110],med:[255,110,110],gren:[200,220,120],ammo:[190,190,200],sword:[220,220,240]};
+const PICKUP_COL={pistol:[170,185,205],rifle:[120,200,235],launcher:[138,255,156],shotgun:[235,190,110],med:[255,110,110],gren:[200,220,120],ammo:[190,190,200],sword:[220,220,240]};
 function drawPickup(it,sx,sh){
   const p=it.ref, ty=it.ty;
   if(occluded(sx,ty)) return;
@@ -221,7 +221,7 @@ function drawPickup(it,sx,sh){
   if(sx>=0&&sx<W&&ty<zbuf[Math.min(W-1,Math.max(0,sx|0))]){
     ctx.fillStyle='rgba(6,16,22,.72)';
     ctx.fillRect(ix|0,iy|0,iw|0,ih|0);
-    const letter=p.type==='rifle'?'R':p.type==='launcher'?'L':p.type==='shotgun'?'S':p.type==='med'?'+':p.type==='gren'?'G':p.type==='sword'?'!':'A';
+    const letter=p.type==='pistol'?'P':p.type==='rifle'?'R':p.type==='launcher'?'L':p.type==='shotgun'?'S':p.type==='med'?'+':p.type==='gren'?'G':p.type==='sword'?'!':'A';
     const fs=Math.max(6,(bh*0.5)|0);
     ctx.fillStyle='rgb('+col[0]+','+col[1]+','+col[2]+')';
     ctx.font='bold '+fs+'px monospace'; ctx.textAlign='center'; ctx.textBaseline='middle';
@@ -324,7 +324,15 @@ function drawGun(){
   const sway=Math.sin(bobPhase)* (H*0.008);
   const gx=cx-gw/2 + (Math.random()*2-1)*rec*1.5 + sway;
   const gy=H-gh + rec*10 + Math.abs(Math.sin(bobPhase))*H*0.01;
-  if(P.weapon==='launcher'){
+  const wimg=spr('weapon_'+P.weapon);
+  if(wimg && wimg.width>0 && wimg.height>0){
+    // custom view-model sprite (sprites/weapon_<weapon>.png) — fit into the
+    // weapon's screen box, aspect preserved. Procedural art below remains
+    // the fallback for any weapon that has no sprite file.
+    const scale=Math.min(gw/wimg.width, gh/wimg.height);
+    const dw=wimg.width*scale, dh=wimg.height*scale;
+    ctx.drawImage(wimg, gx+(gw-dw)/2, gy+(gh-dh)/2, dw, dh);
+  } else if(P.weapon==='launcher'){
     ctx.fillStyle='#3a4147'; ctx.fillRect(gx-2,gy+gh*0.4,gw+4,gh*0.6);
     ctx.fillStyle='#242a2e'; ctx.fillRect(gx+gw*0.28,gy+gh*0.12,gw*0.44,gh*0.9);
     ctx.fillStyle='#8aff9c'; ctx.fillRect(gx+gw*0.2,gy+gh*0.5,gw*0.6,3);
@@ -368,9 +376,17 @@ function updateHUD(){
   hpfill.style.width=(hp/P.maxhp*100)+'%';
   hpfill.classList.toggle('warn', hp<=35);
   const w=WEAPONS[P.weapon];
-  ammoEl.textContent = P.reload>0 && P.weapon===P.reloadW ? '--' : P.mags[P.weapon];
-  ammoMaxEl.textContent='/ '+w.magsize;
-  reloadEl.textContent = (P.reload>0 && P.weapon===P.reloadW)?'RELOADING':'';
+  const reloading = P.reload>0 && P.weapon===P.reloadW;
+  if(w.melee){
+    ammoEl.textContent='\u221e'; ammoMaxEl.textContent='';
+    ammoEl.classList.remove('out'); ammoMaxEl.classList.remove('out');
+  } else {
+    const res=resOf(P.weapon), out=res<=0, empty=out && (P.mags[P.weapon]||0)<=0;
+    ammoEl.textContent = reloading ? '--' : (empty ? 'EMPTY' : P.mags[P.weapon]);
+    ammoMaxEl.textContent = (reloading||empty) ? '' : '/ '+res;
+    ammoEl.classList.toggle('out', out); ammoMaxEl.classList.toggle('out', out);
+  }
+  reloadEl.textContent = reloading?'RELOADING':'';
   weaponEl.textContent=w.name;
   waveEl.textContent='WAVE '+wave;
   scoreEl.textContent='SCORE '+P.score;
@@ -401,7 +417,7 @@ function refreshControlHints(){
   const set=(id,code)=>{ const el=$(id); if(el) el.textContent=keyName(code); };
   set('cMove','W A S D'); set('cSprint',binds.sprint); set('cFire','Click / Space');
   set('cReload',binds.reload); set('cMelee',binds.melee); set('cGren',binds.grenade);
-  set('cWeap','1 2 3'); set('cPause',binds.pause);
+  set('cWeap','1 2 3'); set('cTrade',binds.swap); set('cPause',binds.pause);
 }
 
 /* ============================== BOOT ============================== */

@@ -20,6 +20,7 @@
   .tr{ top:16px; right:16px; text-align:right; border-right:3px solid var(--cyan); }
   .tr .row{ display:flex; justify-content:flex-end; gap:8px; align-items:baseline; }
   #ammo{ font-size:34px; font-weight:800; line-height:1; color:#eafcff; text-shadow:0 0 12px rgba(95,232,255,.5); }
+  #ammo.out{ color:#ff5d6c; text-shadow:0 0 12px rgba(255,80,96,.6); }
   .tr em{ font-style:normal; color:#88b2bd; font-size:14px; }
   #reload{ font-size:11px; color:var(--amber); letter-spacing:.2em; min-height:14px; }
   #weapon{ font-size:12px; color:#a9d4dc; letter-spacing:.16em; margin-top:2px; }

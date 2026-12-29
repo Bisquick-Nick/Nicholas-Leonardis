@@ -25,6 +25,8 @@ function wallBase(k){ return WALLCOL[k]||[110,130,140]; }
 
 /* ============================== MAP ============================== */
 const MW=24, MH=24;
+const PIT_SAFE_R=4;   // pits can't spawn within this radius of the fixed player spawn (12,6)
+const STUCK_TIME=45;  // seconds without approaching the player before an enemy repositions
 let M=(()=>{ const g=[]; for(let y=0;y<MH;y++){ const r=new Uint8Array(MW); g.push(r); }
   for(let x=0;x<MW;x++){ g[0][x]=2; g[MH-1][x]=2; }
   for(let y=0;y<MH;y++){ g[y][0]=3; g[y][MW-1]=3; }
@@ -98,10 +100,10 @@ const SFX={
 
 /* ============================== WEAPONS ============================== */
 const WEAPONS={
-  pistol:   { name:'PISTOL',           magsize:15, fireCd:0.16,  dmg:1.0, auto:false, projectile:false },
-  rifle:    { name:'ASSAULT RIFLE',    magsize:40, fireCd:0.072, dmg:0.6, auto:true,  projectile:false },
-  launcher: { name:'GRENADE LAUNCHER', magsize:5,  fireCd:0.85,  dmg:6.0, auto:false, projectile:true  },
-  shotgun:  { name:'SHOTGUN',          magsize:8,  fireCd:0.75,  dmg:0.5, auto:false, projectile:false, pellets:7, spread:0.13 },
+  pistol:   { name:'PISTOL',           magsize:15, reserve:240, fireCd:0.16,  dmg:1.0, auto:false, projectile:false },
+  rifle:    { name:'ASSAULT RIFLE',    magsize:40, reserve:240, fireCd:0.072, dmg:0.6, auto:true,  projectile:false },
+  launcher: { name:'GRENADE LAUNCHER', magsize:5,  reserve:30,  fireCd:0.85,  dmg:6.0, auto:false, projectile:true  },
+  shotgun:  { name:'SHOTGUN',          magsize:8,  reserve:64,  fireCd:0.75,  dmg:0.5, auto:false, projectile:false, pellets:7, spread:0.13 },
   sword:    { name:'SWORD',            fireCd:0.5, dmg:5.0, melee:true }
 };
 const WEAPON_ORDER=['pistol','rifle','shotgun','launcher','sword'];
@@ -112,6 +114,7 @@ const P={ x:12.0, y:6.0, h:0, a:Math.PI/2, pitch:0, hp:100, maxhp:100,
           owned:{pistol:true,rifle:false,launcher:false,sword:false},
           ownedOrder:['pistol'],
           mags:{pistol:15,rifle:40,launcher:5,shotgun:8},
+          res:{pistol:240,rifle:240,launcher:30,shotgun:64},
           fireCd:0, reload:0, reloadW:'pistol', recoil:0, lastHit:-9,
           score:0, kills:0, flash:0, flashW:'pistol',
           grenades:3, meleeCd:0, meleeSwing:0, grenCd:0 };
@@ -146,6 +149,7 @@ function spawnWave(){
       t:Math.random()*10, wob:Math.random()*6.28,
       wobSpd:1.1+Math.random()*2.4, wobAmp:0.3+Math.random()*0.8,
       drift:0, burst:1, spawn:0.9,
+      stuckT:0, lastProg:Math.hypot(s.x-P.x,s.y-P.y),   // stuck tracking (see update loop)
       // shooter behaviour
       fireCd:1.0+Math.random()*1.6,   // initial delay before first shot
       fireRate:1.0+Math.random()*0.8, // seconds between shots
@@ -165,7 +169,8 @@ function spawnWave(){
         kind:'boss', spd:0.65+Math.min(0.45,wave*0.03),
         t:Math.random()*10, wob:Math.random()*6.28,
         wobSpd:0.8+Math.random()*0.6, wobAmp:0.25,
-        drift:0, burst:1, spawn:0.9, hitR:1.8, score:100 });
+        drift:0, burst:1, spawn:0.9, hitR:1.8, score:100,
+        stuckT:0, lastProg:Math.hypot(s.x-P.x,s.y-P.y) });
     }
   }
   spawnPickups();
@@ -215,7 +220,7 @@ function generateMap(depth){
   let pits=0,tries=0;
   while(pits<12&&tries++<250){
     const x=2+((Math.random()*(MW-4))|0), y=2+((Math.random()*(MH-4))|0);
-    if(g[y][x]!==0||Math.hypot(x-12,y-6)<4) continue;
+    if(g[y][x]!==0||Math.hypot(x-12,y-6)<PIT_SAFE_R) continue;
     g[y][x]=9; pits++;
   }
   let open=0; for(let y=1;y<MH-1;y++) for(let x=1;x<MW-1;x++) if(g[y][x]===0) open++;
@@ -236,6 +241,7 @@ function reset(){
   P.x=12.0; P.y=6.0; P.h=0; P.a=Math.PI/2; P.pitch=0; P.hp=P.maxhp;
   P.weapon='pistol'; P.owned={pistol:true,rifle:false,launcher:false,sword:false}; P.ownedOrder=['pistol'];
   P.mags={pistol:WEAPONS.pistol.magsize, rifle:WEAPONS.rifle.magsize, launcher:WEAPONS.launcher.magsize, shotgun:WEAPONS.shotgun.magsize};
+  P.res={pistol:WEAPONS.pistol.reserve, rifle:WEAPONS.rifle.reserve, launcher:WEAPONS.launcher.reserve, shotgun:WEAPONS.shotgun.reserve};
   P.fireCd=0; P.reload=0; P.recoil=0; P.lastHit=-9;
   P.score=0; P.kills=0; P.flash=0;
   P.grenades=3; P.meleeCd=0; P.meleeSwing=0; P.grenCd=0;
