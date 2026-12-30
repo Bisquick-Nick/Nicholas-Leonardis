@@ -31,9 +31,9 @@ function render(){
     // head-bob: accumulate phase while the player actually moves
     if(lastPX!==null){
       const moved=Math.hypot(P.x-lastPX,P.y-lastPY);
-      bobPhase+=moved*7.5;
+      bobPhase+=moved*4.5;      // bob frequency: 7.5 -> 4.5 rad/unit (~40% slower period)
       const amp=Math.min(1,moved/(camDt*4||1));     // 0..1 walk intensity
-      bobY=Math.sin(bobPhase)*amp*(H*0.012);
+      bobY=Math.sin(bobPhase)*amp*(H*0.010);        // amplitude trimmed slightly (was H*0.012)
     }
     lastPX=P.x; lastPY=P.y;
   }
@@ -228,6 +228,20 @@ function drawPickup(it,sx,sh){
     ctx.fillText(letter,sx,by+bh*0.5);
     ctx.textAlign='start'; ctx.textBaseline='alphabetic';
   }
+  // Pickup prompt: a weapon crate in reach shows "Push <key> to pick up <name>"
+  if(WEAPONS[p.type] && state==='playing' && p.dropCd<=0){
+    const ddx=p.x-P.x, ddy=p.y-P.y;
+    if(ddx*ddx+ddy*ddy<=0.85*0.85){
+      const fs=Math.max(11,Math.min(16,(bh*0.45)|0));
+      const label='Push '+keyName(binds.swap)+' to pick up '+WEAPONS[p.type].name;
+      ctx.font='bold '+fs+'px monospace'; ctx.textAlign='center';
+      const py=by-fs*1.1, tw=ctx.measureText(label).width;
+      ctx.fillStyle='rgba(4,12,18,.78)'; ctx.fillRect(sx-tw/2-6, py-fs, tw+12, fs*1.7);
+      ctx.fillStyle='#ffd27a'; ctx.textBaseline='middle';
+      ctx.fillText(label, sx, py-fs*0.15);
+      ctx.textAlign='start'; ctx.textBaseline='alphabetic';
+    }
+  }
 }
 
 function drawBarrel(it,sx,sh){
@@ -320,18 +334,27 @@ function drawGun(){
   const rec=P.recoil;
   const cx=W/2;
   const launcher=P.flashW==='launcher';
+  // View-model screen box — original gun sizing: the gun occupies ~6% of screen
+  // width and ~32% of height (launcher a bit larger). Sprites are scaled by their
+  // visible content and anchored to the bottom of this box, so they sit at the
+  // bottom of the screen like a held weapon instead of floating mid-screen.
   const gw=Math.max(6,W*0.06*(launcher?1.5:1)), gh=Math.max(10,H*0.32*(launcher?1.15:1));
   const sway=Math.sin(bobPhase)* (H*0.008);
-  const gx=cx-gw/2 + (Math.random()*2-1)*rec*1.5 + sway;
+  const baseX=cx-gw/2;
+  const gx=baseX + (Math.random()*2-1)*rec*1.5 + sway;
   const gy=H-gh + rec*10 + Math.abs(Math.sin(bobPhase))*H*0.01;
   const wimg=spr('weapon_'+P.weapon);
   if(wimg && wimg.width>0 && wimg.height>0){
-    // custom view-model sprite (sprites/weapon_<weapon>.png) — fit into the
-    // weapon's screen box, aspect preserved. Procedural art below remains
+    // custom view-model sprite (sprites/weapon_<weapon>.png) — scale the
+    // sprite's non-transparent content region (not its empty transparent
+    // padding) to fill the gun box, anchored to the bottom of the box so the
+    // weapon sits at the bottom of the screen. Procedural art below remains
     // the fallback for any weapon that has no sprite file.
-    const scale=Math.min(gw/wimg.width, gh/wimg.height);
-    const dw=wimg.width*scale, dh=wimg.height*scale;
-    ctx.drawImage(wimg, gx+(gw-dw)/2, gy+(gh-dh)/2, dw, dh);
+    const bx=spriteBox('weapon_'+P.weapon);
+    const sx0=bx?bx[0]:0, sy0=bx?bx[1]:0, sw=bx?bx[2]:wimg.width, sh=bx?bx[3]:wimg.height;
+    const scale=Math.min(gw/sw, gh/sh);
+    const dw=sw*scale, dh=sh*scale;
+    ctx.drawImage(wimg, sx0, sy0, sw, sh, gx+(gw-dw)/2, gy+gh-dh, dw, dh);
   } else if(P.weapon==='launcher'){
     ctx.fillStyle='#3a4147'; ctx.fillRect(gx-2,gy+gh*0.4,gw+4,gh*0.6);
     ctx.fillStyle='#242a2e'; ctx.fillRect(gx+gw*0.28,gy+gh*0.12,gw*0.44,gh*0.9);
@@ -364,7 +387,7 @@ function drawGun(){
   }
   if(P.flash>0){
     ctx.fillStyle='rgba(255,220,120,0.9)';
-    const fx=cx, fy=gy-2;
+    const fx=gx+gw*0.5, fy=gy-2;
     ctx.beginPath(); ctx.moveTo(fx-8,fy+10); ctx.lineTo(fx,fy-14); ctx.lineTo(fx+8,fy+10); ctx.closePath(); ctx.fill();
   }
 }
@@ -392,10 +415,30 @@ function updateHUD(){
   scoreEl.textContent='SCORE '+P.score;
   grenEl.textContent='GRENADES ×'+P.grenades;
   let slots='';
-  WEAPON_ORDER.forEach((id,i)=>{
-    const cls='wslot'+(P.owned[id]?' owned':'')+(P.weapon===id?' active':'');
-    slots+='<span class="'+cls+'">['+(i+1)+'] '+WEAPONS[id].name+'</span>';
-  });
+  /* Mobile HUD (touch device or narrow viewport): compact loadout — active-weapon
+     chip (short id + slot number) plus a strip of small slot-number chips.
+     Desktop keeps the full named list. Both modes render exactly MAX_SLOTS slots
+     from the live loadout (P.ownedOrder); unfilled slots render dimmed. */
+  const compact = (typeof touchEnabled==='function' && touchEnabled()) || innerWidth<=640;
+  weaponsEl.classList.toggle('compact', compact);
+  if(compact){
+    const ai=P.ownedOrder.indexOf(P.weapon);
+    slots='<span class="wcur">'+(w.short||w.name)+'<i>'+(ai>=0?ai+1:'')+'</i></span>';
+    for(let i=0;i<MAX_SLOTS;i++){
+      const id=P.ownedOrder[i];
+      const cls='wslot'+(id?' owned':'')+(id===P.weapon?' active':'');
+      slots+='<span class="'+cls+'">'+(i+1)+'</span>';
+    }
+  } else {
+    for(let i=0;i<MAX_SLOTS;i++){
+      const id=P.ownedOrder[i];
+      if(id){
+        slots+='<span class="wslot owned'+(id===P.weapon?' active':'')+'">['+(i+1)+'] '+WEAPONS[id].name+'</span>';
+      } else {
+        slots+='<span class="wslot">['+(i+1)+'] EMPTY</span>';
+      }
+    }
+  }
   if(weaponsEl._last!==slots){ weaponsEl.innerHTML=slots; weaponsEl._last=slots; }
   cross.style.opacity = state==='playing' ? 1 : 0;
 }

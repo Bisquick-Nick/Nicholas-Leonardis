@@ -100,11 +100,11 @@ const SFX={
 
 /* ============================== WEAPONS ============================== */
 const WEAPONS={
-  pistol:   { name:'PISTOL',           magsize:15, reserve:240, fireCd:0.16,  dmg:1.0, auto:false, projectile:false },
-  rifle:    { name:'ASSAULT RIFLE',    magsize:40, reserve:240, fireCd:0.072, dmg:0.6, auto:true,  projectile:false },
-  launcher: { name:'GRENADE LAUNCHER', magsize:5,  reserve:30,  fireCd:0.85,  dmg:6.0, auto:false, projectile:true  },
-  shotgun:  { name:'SHOTGUN',          magsize:8,  reserve:64,  fireCd:0.75,  dmg:0.5, auto:false, projectile:false, pellets:7, spread:0.13 },
-  sword:    { name:'SWORD',            fireCd:0.5, dmg:5.0, melee:true }
+  pistol:   { name:'PISTOL',           short:'PST',  magsize:15, reserve:240, fireCd:0.16,  dmg:1.0, auto:false, projectile:false },
+  rifle:    { name:'ASSAULT RIFLE',    short:'RIF',  magsize:40, reserve:240, fireCd:0.072, dmg:0.6, auto:true,  projectile:false },
+  launcher: { name:'GRENADE LAUNCHER', short:'GL',   magsize:5,  reserve:30,  fireCd:0.85,  dmg:6.0, auto:false, projectile:true  },
+  shotgun:  { name:'SHOTGUN',          short:'SGT',  magsize:8,  reserve:64,  fireCd:0.75,  dmg:0.5, auto:false, projectile:false, pellets:7, spread:0.13 },
+  sword:    { name:'SWORD',            short:'SWORD', fireCd:0.5, dmg:5.0, melee:true }
 };
 const WEAPON_ORDER=['pistol','rifle','shotgun','launcher','sword'];
 

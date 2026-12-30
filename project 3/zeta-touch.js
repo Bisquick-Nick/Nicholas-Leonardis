@@ -37,6 +37,37 @@ function setupTouch(){
   joy.addEventListener('touchend',joyEnd);
   joy.addEventListener('touchcancel',joyEnd);
 
+  // Right joystick (#joy2): drag to aim (yaw/pitch, same feel as the look zone);
+  // push past 35% of the radius to fire while held. Replaces the FIRE button.
+  const joy2=$('joy2');
+  if(joy2){
+    const knob2=joy2.querySelector('.jknob');
+    let f2id=null, f2px=0, f2py=0;
+    const j2set=(t)=>{
+      const r=joy2.getBoundingClientRect();
+      const vx=t.clientX-(r.left+r.width/2), vy=t.clientY-(r.top+r.height/2);
+      const rad=r.width/2, d=Math.hypot(vx,vy), m=Math.min(d,rad);
+      const nx=d>0?vx/d:0, ny=d>0?vy/d:0;
+      knob2.style.transform='translate('+(nx*m)+'px,'+(ny*m)+'px)';
+      fireHold=(d/rad)>0.35;
+    };
+    const j2reset=()=>{ knob2.style.transform='translate(0,0)'; f2id=null; fireHold=false; };
+    joy2.addEventListener('touchstart',e=>{ e.preventDefault();
+      const t=e.changedTouches[0]; f2id=t.identifier; f2px=t.clientX; f2py=t.clientY; j2set(t); },{passive:false});
+    joy2.addEventListener('touchmove',e=>{ e.preventDefault();
+      for(const t of e.changedTouches) if(t.identifier===f2id){
+        if(state==='playing'){
+          P.a+=(t.clientX-f2px)*0.006; f2px=t.clientX;
+          P.pitch-=(t.clientY-f2py)*0.6; f2py=t.clientY;
+          const cH=H*0.35; P.pitch=Math.max(-cH,Math.min(cH,P.pitch));
+        }
+        j2set(t);
+      } },{passive:false});
+    const j2end=(e)=>{ for(const t of e.changedTouches) if(t.identifier===f2id) j2reset(); };
+    joy2.addEventListener('touchend',j2end);
+    joy2.addEventListener('touchcancel',j2end);
+  }
+
   // Look zone: drag anywhere on the right side to turn.
   const look=$('look');
   let lid=null, llastX=0, llastY=0;
@@ -69,9 +100,47 @@ function setupTouch(){
   bindBtn('tWeap', ()=>cycleWeapon());
   bindBtn('tPause', ()=>togglePause());
 
+  // Fullscreen toggle button (touch HUD only; hidden where unsupported).
+  setupFullscreen();
+
   // Stop the canvas from generating scroll/zoom/click side effects on touch.
   cvs.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
   document.addEventListener('contextmenu',e=>{ if(state==='playing') e.preventDefault(); });
+}
+
+/* ============================== FULLSCREEN (touch HUD) ============================== */
+let fsEl=null;
+(function detectFS(){
+  const d=document.documentElement;
+  if(d.requestFullscreen||d.webkitRequestFullscreen||d.msRequestFullscreen||d.mozRequestFullScreen) fsEl=d;
+})();
+function fsActive(){
+  const d=document;
+  return !!(d.fullscreenElement||d.webkitFullscreenElement||d.msFullscreenElement||d.mozFullscreenElement);
+}
+function syncFullBtn(){
+  const b=$('tFull'); if(!b) return;
+  b.textContent=fsActive()?'⤡':'⛶';
+}
+function toggleFullscreen(){
+  if(!fsEl) return;
+  if(fsActive()){
+    const exit=fsEl.exitFullscreen||fsEl.webkitExitFullscreen||fsEl.msExitFullscreen||fsEl.mozCancelFullScreen;
+    if(exit) exit.call(fsEl);
+  }else{
+    const req=fsEl.requestFullscreen||fsEl.webkitRequestFullscreen||fsEl.msRequestFullscreen||fsEl.mozRequestFullScreen;
+    if(req) req.call(fsEl);
+  }
+}
+function setupFullscreen(){
+  const b=$('tFull'); if(!b) return;
+  if(!fsEl){ b.classList.add('hidden'); return; }   // no Fullscreen API → hide the button
+  b.addEventListener('touchstart',e=>{ e.preventDefault(); toggleFullscreen(); },{passive:false});
+  b.addEventListener('mousedown',e=>{ e.preventDefault(); });
+  b.addEventListener('click',()=>toggleFullscreen());
+  for(const ev of ['fullscreenchange','webkitfullscreenchange','mozfullscreenchange','MSFullscreenChange'])
+    document.addEventListener(ev,syncFullBtn);
+  syncFullBtn();
 }
 
 function applyTouch(){

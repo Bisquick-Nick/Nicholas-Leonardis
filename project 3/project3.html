@@ -35,7 +35,7 @@
       <span id="cMove">W A S D</span> move · <span id="cSprint">Shift</span> sprint<br>
       <span id="cFire">Click / Space</span> fire<br>
       <span id="cReload">R</span> reload · <span id="cMelee">F</span> melee · <span id="cGren">G</span> grenade<br>
-      <span id="cWeap">1 2 3</span> weapons · <span id="cTrade">E</span> trade weapon (on a crate)<br>
+      <span id="cWeap">1 2 3</span> weapon slots of your loadout · <span id="cTrade">E</span> grab / swap a floor weapon (stand over it)<br>
       <span id="cPause">P</span> pause
     </div>
   </div>
@@ -47,18 +47,20 @@
 <div id="touch" class="hidden">
   <div id="look"></div>
   <div id="joy"><div class="jknob"></div></div>
-  <div class="tbtn" id="tFire">FIRE</div>
+  <div id="joy2"><div class="jknob"></div></div>
+  <div class="tbtn hidden" id="tFire">FIRE</div>
   <div class="tbtn" id="tReload">RELOAD</div>
   <div class="tbtn" id="tMelee">MELEE</div>
   <div class="tbtn" id="tGren">GREN</div>
   <div class="tbtn" id="tWeap">SWAP</div>
   <div class="tbtn" id="tPause">II</div>
+  <div class="tbtn" id="tFull">⛶</div>
 </div>
 
 <div id="menu" class="screen">
   <div class="card">
     <h1>ZETA <span>SHOOTER</span></h1>
-    <p>A tiny first‑person arena shooter. Run, aim, and clear the waves.<br>Grab the <b style="color:#bfe9f2">rifle</b> and <b style="color:#bfe9f2">launcher</b> crates on the floor.<br>Stand over a weapon crate to <b style="color:#bfe9f2">trade</b> it for the one you're holding.</p>
+    <p>A tiny first‑person arena shooter. Run, aim, and clear the waves.<br>You carry <b style="color:#bfe9f2">3 weapons</b> at a time, and keys <b style="color:#bfe9f2">1/2/3</b> select your loadout slots.<br>Floor weapon crates don't auto-pick — stand over a crate and press <b style="color:#bfe9f2">E</b> to <b style="color:#bfe9f2">grab</b> it, or (with a full loadout) <b style="color:#bfe9f2">swap</b> it for the weapon you're holding, Halo-style: your held weapon drops where the crate was, so it can be picked up again.</p>
     <div class="btnrow">
       <button class="btn" id="startBtn">▶&nbsp;&nbsp;PLAY</button>
       <button class="btn ghost" id="menuSettingsBtn">KEY&nbsp;BINDS</button>

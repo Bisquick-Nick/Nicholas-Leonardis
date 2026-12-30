@@ -21,8 +21,13 @@ function cycleWeapon(dir=1){
   const i=owned.indexOf(P.weapon);
   selectWeapon(owned[(i+dir+owned.length)%owned.length]);
 }
-/* FIELD WEAPON TRADE (E): swap the held weapon with a nearby ground weapon crate.
-   Not an inventory cycle — 1/2/3 still switch owned slots. */
+/* FIELD WEAPON (E): grab a floor weapon crate you are standing over (Halo-style).
+   - Room in the loadout (< MAX_SLOTS): the crate weapon is simply picked up.
+   - Loadout full: the HELD weapon is dropped at the crate's spot and swapped for
+     the crate weapon (the dropped one can be re-picked later).
+   - Weapon already in your loadout: it is just selected, nothing drops.
+   No auto-drop and no auto-pickup — E is always the trigger. Not an inventory
+   cycle — 1/2/3 still switch owned slots. */
 function tradeWeapon(){
   if(state!=='playing') return;
   let best=null, bd=1e9;
@@ -35,30 +40,42 @@ function tradeWeapon(){
   }
   if(!best) return;                     // no field weapon in reach -> no-op
   const F=best.type, H=P.weapon;
-  if(F===H) return;                     // same weapon -> nothing to trade
+  if(F===H){ toast('ALREADY HOLDING THIS WEAPON'); return; }
+  if(P.owned[F]){                       // already in loadout (e.g. a gun you dropped) — just select it
+    P.weapon=F; P.reload=0; P.reloadW=null;
+    best.got=true; if(pickups.some(p=>p.got)) pickups=pickups.filter(p=>!p.got);
+    SFX.pickup(); toast('EQUIPPED: '+WEAPONS[F].name); updateHUD();
+    return;
+  }
+  if(P.ownedOrder.length<MAX_SLOTS){    // room in the loadout — pick up, nothing drops
+    acquireWeapon(F);
+    best.got=true; if(pickups.some(p=>p.got)) pickups=pickups.filter(p=>!p.got);
+    SFX.pickup(); toast('PICKED UP: '+WEAPONS[F].name); updateHUD();
+    return;
+  }
+  // Loadout full — swap: held weapon drops at the crate's spot, crate weapon comes in
   pickups.push({type:H, x:best.x, y:best.y, dropCd:1.0});   // held weapon left on the field
-  if(P.owned[H]){ P.owned[H]=false; P.ownedOrder=P.ownedOrder.filter(w=>w!==H); }
-  if(!P.owned[F]){ P.owned[F]=true; P.ownedOrder.push(F); }
-  if(WEAPONS[F].melee) delete P.mags[F];
-  else if(!P.mags[F]) P.mags[F]=Math.ceil(WEAPONS[F].magsize*(0.6+Math.random()*0.2));
-  if(!WEAPONS[F].melee && resOf(F)<=0) P.res[F]=resGrant(WEAPONS[F]);
-  P.weapon=F; P.reload=0; P.reloadW=null;
+  P.owned[H]=false; P.ownedOrder=P.ownedOrder.filter(w=>w!==H);
+  acquireWeapon(F);
   best.got=true; if(pickups.some(p=>p.got)) pickups=pickups.filter(p=>!p.got);
-  SFX.pickup(); toast('TRADED: '+WEAPONS[H].name+' -> '+WEAPONS[F].name); updateHUD();
+  SFX.pickup(); toast('SWAPPED: '+WEAPONS[H].name+' -> '+WEAPONS[F].name); updateHUD();
 }
+/* 3-SLOT LOADOUT CAP: P.ownedOrder holds at most MAX_SLOTS weapons. Picking up
+   a new weapon type while the loadout is full is refused — floor weapons are
+   handled by tradeWeapon (press E), never auto-dropped. */
+const MAX_SLOTS=3;
 function acquireWeapon(id){
-  if(P.owned[id]) return;
-  let list=WEAPON_ORDER.filter(w=>P.owned[w]);
-  if(list.length>=3){
-    const cand=list.filter(w=>w!=='pistol'&&w!==P.weapon);
-    const ev=cand[0]||list.find(w=>w!==P.weapon);
-    if(ev){ P.owned[ev]=false; P.ownedOrder=P.ownedOrder.filter(w=>w!==ev); toast('DROPPED: '+WEAPONS[ev].name); }
+  if(P.owned[id]) return false;
+  if(P.ownedOrder.length>=MAX_SLOTS){
+    toast('LOADOUT FULL (3) - press E over a floor weapon to swap');
+    return false;
   }
   P.owned[id]=true; P.ownedOrder.push(id);
   if(!WEAPONS[id].melee){
     if(!P.mags[id]) P.mags[id]=Math.ceil(WEAPONS[id].magsize*(0.6+Math.random()*0.2));
     if(resOf(id)<=0) P.res[id]=resGrant(WEAPONS[id]); }
   P.weapon=id; updateHUD();
+  return true;   // true = picked up
 }
 
 function startReload(){
@@ -215,12 +232,8 @@ function tryPickups(){
     if(p.dropCd>0) continue;            // freshly dropped: not grabbable yet
     const d=Math.hypot(p.x-P.x,p.y-P.y);
     if(d>0.85) continue;
-    if(p.type==='pistol'){ acquireWeapon('pistol'); toast('PISTOL'); }
-    else if(p.type==='rifle'){ acquireWeapon('rifle'); toast('ASSAULT RIFLE'); }
-    else if(p.type==='launcher'){ acquireWeapon('launcher'); toast('GRENADE LAUNCHER'); }
-    else if(p.type==='shotgun'){ acquireWeapon('shotgun'); toast('SHOTGUN'); }
-    else if(p.type==='sword'){ acquireWeapon('sword'); toast('SWORD ACQUIRED'); }
-    else if(p.type==='med'){ P.hp=Math.min(P.maxhp,P.hp+35); toast('+35 HEALTH'); }
+    if(WEAPONS[p.type]) continue;       // weapon crates never auto-pick — press E over them to grab/swap (Halo-style)
+    if(p.type==='med'){ P.hp=Math.min(P.maxhp,P.hp+35); toast('+35 HEALTH'); }
     else if(p.type==='gren'){ P.grenades=Math.min(9,P.grenades+3); toast('+3 GRENADES'); }
     else if(p.type==='ammo'){ WEAPON_ORDER.forEach(w=>{ if(P.owned[w]&&!WEAPONS[w].melee){ addRes(w,resGrant(WEAPONS[w])); fillMag(w); } }); toast('+AMMO'); }
     p.got=true; SFX.pickup();

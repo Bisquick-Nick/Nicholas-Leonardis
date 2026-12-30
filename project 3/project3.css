@@ -32,6 +32,15 @@
     color:#5f828c; border:1px solid rgba(95,232,255,.18); background:rgba(6,16,22,.4); }
   .wslot.owned{ color:#bfe9f2; border-color:rgba(95,232,255,.4); }
   .wslot.active{ color:#04121a; background:linear-gradient(180deg,#79ecff,#3fc9e6); border-color:#3fc9e6; font-weight:700; }
+  /* Compact mobile loadout: active-weapon chip (short id + slot no.) + small slot strip. */
+  .wcur{ font-size:11px; font-weight:700; letter-spacing:.1em; color:#04121a; white-space:nowrap;
+    background:linear-gradient(180deg,#79ecff,#3fc9e6); border:1px solid #3fc9e6; border-radius:5px;
+    padding:4px 7px; display:inline-flex; align-items:center; gap:5px; }
+  .wcur i{ font-style:normal; font-size:10px; font-weight:800; color:#063340; background:rgba(4,18,26,.22);
+    border-radius:3px; padding:1px 4px; line-height:1.2; }
+  #weapons.compact{ gap:5px; flex-wrap:wrap; max-width:calc(100vw - 64px); }
+  #weapons.compact .wslot{ width:22px; height:22px; padding:0; line-height:1; letter-spacing:0; font-weight:700;
+    display:inline-flex; align-items:center; justify-content:center; }
   #gren{ font-size:12px; color:#a9d4dc; letter-spacing:.14em; margin-top:6px; }
   .bc{ bottom:16px; right:16px; text-align:right; border-right:3px solid var(--cyan); }
   .ctl{ font-size:11px; color:#88b2bd; letter-spacing:.1em; line-height:1.7; }
@@ -83,6 +92,9 @@
   #joy{ position:absolute; left:18px; bottom:18px; width:124px; height:124px; border-radius:50%;
     background:rgba(10,24,30,.4); border:2px solid rgba(95,232,255,.4);
     pointer-events:auto; touch-action:none; -webkit-touch-callout:none; }
+  #joy2{ position:absolute; right:18px; bottom:18px; width:124px; height:124px; border-radius:50%;
+    background:rgba(10,24,30,.4); border:2px solid rgba(95,232,255,.4);
+    pointer-events:auto; touch-action:none; -webkit-touch-callout:none; }
   .jknob{ position:absolute; left:50%; top:50%; width:54px; height:54px; margin:-27px 0 0 -27px;
     border-radius:50%; background:rgba(95,232,255,.5); box-shadow:0 0 14px rgba(95,232,255,.55);
     pointer-events:none; }
@@ -92,12 +104,13 @@
     display:flex; align-items:center; justify-content:center;
     user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; }
   .tbtn:active{ background:rgba(95,232,255,.4); color:#eafcff; }
-  #tFire{ right:20px; bottom:26px; width:86px; height:86px; font-size:15px; }
-  #tMelee{ right:122px; bottom:48px; width:58px; height:58px; }
-  #tGren{ right:46px; bottom:122px; width:58px; height:58px; }
-  #tReload{ right:116px; bottom:120px; width:58px; height:58px; font-size:9px; }
+  #tFire{ display:none; } /* firing moved to the right aim/fire joystick (#joy2) */
+  #tGren{ right:24px; bottom:158px; width:58px; height:58px; }
+  #tMelee{ right:92px; bottom:158px; width:58px; height:58px; }
+  #tReload{ right:160px; bottom:158px; width:58px; height:58px; font-size:9px; }
   #tWeap{ right:196px; bottom:82px; width:54px; height:54px; font-size:9px; }
   #tPause{ right:14px; top:14px; width:46px; height:46px; font-size:15px; letter-spacing:0; }
+  #tFull{ right:14px; top:70px; width:46px; height:46px; font-size:17px; letter-spacing:0; } /* sits below tPause, in the free right-edge column (.tr is at right:72px when touchon) */
   body.touchon .tr{ right:72px; }
   body.touchon .bl{ bottom:auto; top:92px; }
   body.touchon .bc{ display:none; }
@@ -110,14 +123,18 @@
     .btn{ padding:10px 16px; font-size:13px; }
     .bindrows .bk{ min-width:90px; }
     .mod{ padding:6px 10px; }
+    #hpbar{ width:130px; }
+    #ammo{ font-size:26px; }
+    .tr em{ font-size:12px; }
     #joy{ left:14px; bottom:14px; width:112px; height:112px; }
+    #joy2{ right:14px; bottom:14px; width:112px; height:112px; }
   }
 
   @media (max-width:400px){
-    /* Compact the bottom-right action cluster so it clears the 112px joystick. */
-    #tFire{ right:16px; bottom:24px; width:80px; height:80px; }
-    #tMelee{ right:112px; bottom:44px; width:52px; height:52px; }
-    #tGren{ right:40px; bottom:116px; width:52px; height:52px; }
-    #tReload{ right:108px; bottom:116px; width:52px; height:52px; }
-    #tWeap{ right:168px; bottom:116px; width:52px; height:52px; }
+    #hpbar{ width:104px; } /* keep the top-left/top-right HUD modules from overlapping */
+    /* Compact the action cluster into a row above the 112px fire joystick (#joy2). */
+    #tGren{ right:20px; bottom:140px; width:52px; height:52px; }
+    #tMelee{ right:80px; bottom:140px; width:52px; height:52px; }
+    #tReload{ right:140px; bottom:140px; width:52px; height:52px; }
+    #tWeap{ right:200px; bottom:140px; width:52px; height:52px; }
   }

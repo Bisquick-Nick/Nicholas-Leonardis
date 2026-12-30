@@ -29,7 +29,7 @@ function keyName(code){
 const BIND_ROWS=[
   ['forward','Move forward'],['back','Move back'],['left','Strafe left'],['right','Strafe right'],
   ['sprint','Sprint'],['reload','Reload'],['melee','Melee'],['grenade','Throw grenade'],
-  ['weapon1','Weapon 1 · Pistol'],['weapon2','Weapon 2 · Rifle'],['weapon3','Weapon 3 · Launcher'],['swap','Trade weapon (near a ground weapon)'],['pause','Pause']
+  ['weapon1','Weapon 1 · Slot 1'],['weapon2','Weapon 2 · Slot 2'],['weapon3','Weapon 3 · Slot 3'],['swap','Grab / swap floor weapon (stand over a crate)'],['pause','Pause']
 ];
 let bindsListener=null, settingsReturn='menu';
 function settingsOpen(){ return !$('settings').classList.contains('hidden'); }
@@ -69,9 +69,9 @@ addEventListener('keydown',e=>{
   if(e.code===binds.reload) startReload();
   if(e.code===binds.melee) melee();
   if(e.code===binds.grenade) throwGrenade();
-  if(e.code===binds.weapon1) selectWeapon('pistol');
-  if(e.code===binds.weapon2) selectWeapon('rifle');
-  if(e.code===binds.weapon3) selectWeapon('launcher');
+  if(e.code===binds.weapon1 && P.ownedOrder[0]) selectWeapon(P.ownedOrder[0]);
+  if(e.code===binds.weapon2 && P.ownedOrder[1]) selectWeapon(P.ownedOrder[1]);
+  if(e.code===binds.weapon3 && P.ownedOrder[2]) selectWeapon(P.ownedOrder[2]);
   if(e.code===binds.swap) tradeWeapon();
   if(e.code===binds.pause) togglePause();
   if(e.code==='Escape' && state==='playing') togglePause();
