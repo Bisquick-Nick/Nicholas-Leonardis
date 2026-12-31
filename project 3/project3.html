@@ -106,6 +106,16 @@
     <h1>YOU&nbsp;DIED</h1>
     <p>Waves cleared: <b id="overWave">0</b></p>
     <div class="big" id="overScore">0</div>
+    <div class="boardwrap">
+      <div class="label">TOP SCORES · <span id="boardKind">BOARD</span></div>
+      <div id="boardList" class="boardlist"></div>
+      <div class="boardentry">
+        <input id="boardName" maxlength="12" autocomplete="off" spellcheck="false" placeholder="YOUR NAME">
+        <button class="btn" id="boardSave">SAVE&nbsp;SCORE</button>
+      </div>
+      <div id="boardNote" class="boardnote"></div>
+      <div class="boardfoot"><button class="btn ghost bsm" id="boardClear">CLEAR&nbsp;BOARD</button></div>
+    </div>
     <div class="btnrow">
       <button class="btn" id="restartBtn">PLAY AGAIN</button>
       <button class="btn ghost" id="overMenuBtn">BACK TO MENU</button>
@@ -120,6 +130,7 @@
 <script src="zeta-actions.js"></script>
 <script src="zeta-input.js"></script>
 <script src="zeta-touch.js"></script>
+<script src="zeta-score.js"></script>
 <script src="zeta-sprites.js"></script>
 <script src="zeta-render.js"></script>
 

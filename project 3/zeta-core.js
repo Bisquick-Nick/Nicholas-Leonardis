@@ -258,7 +258,7 @@ function setState(s){
   $('menu').classList.toggle('hidden', s!=='menu');
   $('pause').classList.toggle('hidden', s!=='paused');
   $('over').classList.toggle('hidden', s!=='over');
-  if(s==='over'){ $('overScore').textContent=P.score; $('overWave').textContent=wave; SFX.over(); }
+  if(s==='over'){ $('overScore').textContent=P.score; $('overWave').textContent=wave; SFX.over(); if(typeof onGameOver==='function') onGameOver(); }
   if(document.pointerLockElement && s!=='playing') document.exitPointerLock && document.exitPointerLock();
 }
 

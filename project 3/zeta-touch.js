@@ -10,6 +10,7 @@ try{ const tm=localStorage.getItem('zeta.touchmode'); if(tm==='on'||tm==='off'||
 function saveTouchMode(){ try{ localStorage.setItem('zeta.touchmode',touchMode); }catch(e){} }
 function touchEnabled(){ return touchMode==='on'||(touchMode==='auto'&&isTouchDevice); }
 const joyVec={f:0,s:0,mag:0};
+const joy2Vec={x:0,y:0};   // right-stick deflection, polled by the game loop every frame
 let fireHold=false;
 
 function setupTouch(){
@@ -37,32 +38,28 @@ function setupTouch(){
   joy.addEventListener('touchend',joyEnd);
   joy.addEventListener('touchcancel',joyEnd);
 
-  // Right joystick (#joy2): drag to aim (yaw/pitch, same feel as the look zone);
-  // push past 35% of the radius to fire while held. Replaces the FIRE button.
+  // Right joystick (#joy2): analog look/fire stick. Holding it tilted keeps turning
+  // you (turn rate proportional to the push — see update() in zeta-actions.js);
+  // pushing past 35% of the radius fires continuously while held. Replaces the FIRE button.
   const joy2=$('joy2');
   if(joy2){
     const knob2=joy2.querySelector('.jknob');
-    let f2id=null, f2px=0, f2py=0;
+    let f2id=null;
     const j2set=(t)=>{
       const r=joy2.getBoundingClientRect();
       const vx=t.clientX-(r.left+r.width/2), vy=t.clientY-(r.top+r.height/2);
       const rad=r.width/2, d=Math.hypot(vx,vy), m=Math.min(d,rad);
       const nx=d>0?vx/d:0, ny=d>0?vy/d:0;
       knob2.style.transform='translate('+(nx*m)+'px,'+(ny*m)+'px)';
-      fireHold=(d/rad)>0.35;
+      const push=Math.min(d/rad,1);
+      joy2Vec.x=nx*push; joy2Vec.y=ny*push;
     };
-    const j2reset=()=>{ knob2.style.transform='translate(0,0)'; f2id=null; fireHold=false; };
+    const j2reset=()=>{ knob2.style.transform='translate(0,0)'; f2id=null; fireHold=false; joy2Vec.x=0; joy2Vec.y=0; };
     joy2.addEventListener('touchstart',e=>{ e.preventDefault();
-      const t=e.changedTouches[0]; f2id=t.identifier; f2px=t.clientX; f2py=t.clientY; j2set(t); },{passive:false});
+      const t=e.changedTouches[0]; f2id=t.identifier; j2set(t); },{passive:false});
     joy2.addEventListener('touchmove',e=>{ e.preventDefault();
-      for(const t of e.changedTouches) if(t.identifier===f2id){
-        if(state==='playing'){
-          P.a+=(t.clientX-f2px)*0.006; f2px=t.clientX;
-          P.pitch-=(t.clientY-f2py)*0.6; f2py=t.clientY;
-          const cH=H*0.35; P.pitch=Math.max(-cH,Math.min(cH,P.pitch));
-        }
-        j2set(t);
-      } },{passive:false});
+      for(const t of e.changedTouches) if(t.identifier===f2id) j2set(t);
+    },{passive:false});
     const j2end=(e)=>{ for(const t of e.changedTouches) if(t.identifier===f2id) j2reset(); };
     joy2.addEventListener('touchend',j2end);
     joy2.addEventListener('touchcancel',j2end);

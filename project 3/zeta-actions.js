@@ -316,6 +316,17 @@ function update(dt){
     if(keys['ArrowRight']) P.a+=2.6*dt;
   }
 
+  // Right aim stick (#joy2): analog look. Holding the stick tilted keeps turning you,
+  // at a rate proportional to the push — no need to re-drag each time.
+  {
+    const jx=joy2Vec.x, jy=joy2Vec.y, jm=Math.hypot(jx,jy);
+    if(jm>0.12){
+      P.a+=jx*3.0*dt;
+      const cH=H*0.35;
+      P.pitch=Math.max(-cH,Math.min(cH,P.pitch-jy*300*dt));
+    }
+  }
+
   const dx=Math.cos(P.a), dy=Math.sin(P.a);
   let f=0, s=0;
   if(keys[binds.forward]) f++;
@@ -336,7 +347,9 @@ function update(dt){
   if(M[P.y|0][P.x|0]===9){ damagePlayer(9999); return; }
   if(P.hp<P.maxhp && (t-P.lastHit)>4) P.hp=Math.min(P.maxhp, P.hp+9*dt);
 
-  if((keys['Space']||mouseDown||fireHold) && P.reload<=0) shoot();
+  // Fire: keyboard/mouse, the old FIRE button flag, or the aim stick pushed past 35%.
+  const joyFire=Math.hypot(joy2Vec.x,joy2Vec.y)>0.35;
+  if((keys['Space']||mouseDown||fireHold||joyFire) && P.reload<=0) shoot();
 
   tryPickups();
   stepProjectiles(dt);

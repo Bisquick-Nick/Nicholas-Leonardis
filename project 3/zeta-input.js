@@ -62,6 +62,9 @@ function captureBind(e){
 const keys={};
 function gameKey(code){ return binds[code]!==undefined; }
 addEventListener('keydown',e=>{
+  // Typing a scoreboard name (or any text field) must not trigger game binds.
+  const tag=e.target&&e.target.tagName;
+  if(tag==='INPUT'||tag==='TEXTAREA') return;
   if(bindsListener){ captureBind(e); e.preventDefault(); return; }
   if(settingsOpen()){ if(e.code==='Escape'){ closeSettings(); } e.preventDefault(); return; }
   keys[e.code]=true;
