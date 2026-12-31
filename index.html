@@ -1,349 +1,109 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>Nicholas Leonardis - Portfolio</title>
-    <link rel="stylesheet" href="style.css" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-    <style>
-:root {
-  --primary-color: #FF0000;
-  --secondary-color: #1a1a1a;
-  --accent-color: white;
-}
-
-html, body {
-  overflow-x:hidden 
-} 
-
-body {
-  margin: 0;
-  padding: 0;
-  position: relative;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  background-color: var(--accent-color);
-  color: var(--secondary-color);
-}
-
-header {
-  width: 100%;
-  background-color: var(--secondary-color);
-  color: white;
-  position: sticky;
-  top: 0;
-  z-index: 999;
-}
-
-.navbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 1rem 5%;
-}
-
-.nav-toggle {
-  display: none;
-  background: none;
-  border: none;
-  cursor: pointer;
-}
-
-.nav-toggle .hamburger {
-  width: 25px;
-  height: 3px;
-  background-color: white;
-  position: relative;
-}
-
-.nav-toggle .hamburger::before,
-.nav-toggle .hamburger::after {
-  content: '';
-  position: absolute;
-  width: 25px;
-  height: 3px;
-  background-color: white;
-  transition: 0.3s;
-}
-
-
-.logo {
-  font-weight: bold;
-  font-size: 1.5rem;
-}
-
-.nav-links {
-  position: relative;
-  display: flex;
-  gap: 2rem;
-  list-style: none;
-  width: fit-content;
-}
-
-.nav-links li a {
-  background-color: white;
-  color: var(--secondary-color);
-  padding: 0.6rem 1.2rem;
-  border-radius: 8px;
-    width: 100%;
-  font-weight: bold;
-  text-decoration: none;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-    position: relative; 
-  overflow: hidden;
-}
-
-.nav-links li a:hover {
-  transform: scale(1.05);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-}
-
-.hero {
-  position: center;
-  width: 100;
-  height: 50vh;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: black;
-  color: white;
-  text-align: center;
-  padding: 2rem;
-}
-
-.video-container {
-    position: relative;
-  align-items: center;
-  justify-content: center;
-  display: flex;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 1;
-  filter: brightness(80%);
-}
-
-video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.hero-content {
-  position: absolute;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1rem;
-}
-
-.hero img {
-  max-width: 100px;
-  border-radius: 10%;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
-}
-
-h2 {
-  font-size: 2.5rem;
-  margin-bottom: 0.5rem;
-}
-
-section {
-  padding: 3rem 5%;
-}
-
-section h3 {
-  color: var(--primary-color);
-  border-bottom: 2px solid var(--primary-color);
-  padding-bottom: 0.5rem;
-  margin-bottom: 1.5rem;
-}
-
-.project-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 2rem;
-}
-
-.card {
-  position: relative;
-  background-color: #f8f8f8;
-  color: var(--secondary-color);
-  padding: 1.5rem;
-  border-radius: 8px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  transition: transform 0.3s ease;
-}
-
-.card:hover {
-  transform: translateY(-5px);
-}
-
-form input,
-form textarea {
-  position: relative;
-  width: 100%;
-  padding: 1rem;
-  margin-top: 1rem;
-  border: 2px solid #ccc;
-  background-color: white;
-  color: var(--secondary-color);
-  font-family: inherit;
-}
-
-button[type="submit"] {
-  background-color: var(--primary-color);
-  color: white;
-  padding: 1rem 2rem;
-  border: none;
-  margin-top: 1rem;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
-}
-
-button[type="submit"]:hover {
-  background-color: #cc0000;
-}
-
-footer {
-  background-color: var(--secondary-color);
-  color: white;
-  text-align: center;
-  padding: 2rem 1rem;
-  font-size: 0.9rem;
-}
-
-@media (max-width: 768px) {
-
-  .hero-content h2 {
-    font-size: 1.8rem;
-  }
-.nav-links {
-  position: relative;
-  display: ruby ;
-  list-style: none;
-  right:10%;
-  width: fit-content;
-}
-.logo {
-  font-weight: bold;
-  font-size: 1rem;
-}
-  .hero p {
-    font-size: 1rem;
-    max-width: 90%;
-  }
-
-}
-
-@media (max-width: 480px) {
-  .hero img {
-    width: 80px;
-  }
-
-  .card {
-    padding: 1rem;
-  }
-
-  button[type="submit"] {
-    width: 100%;
-  }
-}
-#mainHeader.hidden {
-  transform: translateY(-100%);
-  transition: transform 0.3s ease;
-}</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nicholas Leonardis - Portfolio</title>
+  <meta name="description" content="Portfolio of Nicholas Leonardis — data analysis, 3D printing, Blender modeling, and web development." />
+  <link rel="stylesheet" href="style.css" />
 </head>
-    <!-- Header/Navigation -->
-<header id="mainHeader">
-    <nav class="navbar">
-        <div class="logo">Welcome!</div>
-        <ul class="nav-links">
-            <li><a href="#projects">Projects</a></li>
-            <li><a href="#contact">Contact</a></li>
-        </ul>
-    </nav>
-</header>
 <body>
-    <!-- Hero Section -->
-    <section class="hero">
-        <div class="video-container">
-            <video autoplay muted loop playsinline>
-                <source src="video.mp4" type="video/mp4">
-            </video>
-        </div>
-        
-        <!-- Content overlay -->
-        <div class="hero-content">
-            <h2>Hi, I'm Nicholas Leonardis</h2>
-            <p>Data Analyst IV for Sperry Rail</p>
-            <img src="image.png" alt="Profile Picture">
-        </div>
-    </section>
-    
+  <!-- Header/Navigation -->
+  <header id="mainHeader">
+    <nav class="navbar">
+      <div class="logo">Welcome!</div>
+      <ul class="nav-links">
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
 
-    <!-- About Section -->
-    <section id="about" class="about">
-        <div class="container">
-            <h3>About Me</h3>
-            <p>
-                I graduated from the University of Connecticut in spring 2025 as an Economics major with expertise in, data analysis, 3D printing, and web development. 
-                I have been working for Sperry rail as a data analyst and plan to learn and continue to grow.  
-            </p>
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="video-container">
+      <video autoplay muted loop playsinline>
+        <source src="video.mp4" type="video/mp4" />
+      </video>
+    </div>
+
+    <!-- Content overlay -->
+    <div class="hero-content">
+      <h2>Hi, I'm Nicholas Leonardis</h2>
+      <p>Data Analyst IV for Sperry Rail</p>
+      <img src="image.png" alt="Profile picture of Nicholas Leonardis" />
+    </div>
+  </section>
+
+  <!-- About Section -->
+  <section id="about" class="about">
+    <div class="container">
+      <h3>About Me</h3>
+      <p>
+        I graduated from the University of Connecticut in spring 2025 as an Economics major with expertise in data analysis, 3D printing, and web development.
+        I have been working for Sperry Rail as a data analyst and plan to learn and continue to grow.
+      </p>
+    </div>
+  </section>
+
+  <!-- Projects Section -->
+  <section id="projects" class="projects">
+    <div class="container">
+      <h3>Projects</h3>
+      <div class="project-grid">
+        <div class="card">
+          <h4>Fun little game</h4>
+          <p>Just want to see what I can put on my website</p>
+          <a href="project 3/project3.html">View Project</a>
         </div>
-    </section>
-
-    <!-- Projects Section -->
-    <section id="projects" class="projects">
-        <div class="container">
-            <h3>Projects</h3>
-            <div class="project-grid">
-                <div class="card">
-                    <h4>Fun little game</h4>
-                    <p>Just want to see what I can put on my website</p>
-                    <a href="project 3\project3.html">View Project</a>
-                </div>
-                <div class="card">
-                    <h4>3D Printing Solutions</h4>
-                    <p>Digital modeling with Blender to create functional 3D printed parts for object repair. Developed workflows using Raspberry Pi and CAD tools.</p>
-                    <a href="project2.html">View Project</a>
-                </div>
-                <div class="card">
-                    <h4>Blender projects</h4>
-                    <p>Learned how to model and render elaborate 3d scenes in blender.</p>
-                    <a href="project1.html">View Project</a>
-                </div>
-                <div class="card">
-                    <h4>AMD Analyst Project</h4>
-                    <p>Analyzed the past 4 years of Advanced Micro Devices Financial Statement. Create an organized and engaging presentation using data and graphs.</p>
-                    <a href="project4.html">View Project</a>
-                </div>
-            </div>
+        <div class="card">
+          <h4>3D Printing Solutions</h4>
+          <p>Digital modeling with Blender to create functional 3D printed parts for object repair. Developed workflows using Raspberry Pi and CAD tools.</p>
+          <a href="project2.html">View Project</a>
         </div>
-    </section>
-
-    <!-- Contact Section -->
-    <section id="contact" class="contact">
-        <div class="container">
-            <h3>Contact Me</h3>
-            <form id="contactForm">
-                <input type="text" placeholder="Your Name" required />
-                <input type="email" placeholder="Your Email" required />
-                <textarea placeholder="Your Message" rows="5"  required></textarea>
-                <button type="submit">Send Message</button>
-            </form>
+        <div class="card">
+          <h4>Blender projects</h4>
+          <p>Learned how to model and render elaborate 3d scenes in blender.</p>
+          <a href="project1.html">View Project</a>
         </div>
-    </section>
+        <div class="card">
+          <h4>AMD Analyst Project</h4>
+          <p>Analyzed the past 4 years of Advanced Micro Devices Financial Statement. Create an organized and engaging presentation using data and graphs.</p>
+          <a href="project4.html">View Project</a>
+        </div>
+      </div>
+    </div>
+  </section>
 
-    <!-- Footer -->
-    <footer>
-        <p>&copy; 2025 Nicholas Leonardis. All rights reserved.</p>
-        <p>Contact: (203) 556-6418 | nickyleonardis2@gmail.com | www.linkedin.com/in/nicholas-leonardis2</p>
-    </footer>
+  <!-- Contact Section -->
+  <section id="contact" class="contact">
+    <div class="container">
+      <h3>Contact Me</h3>
+      <!--
+        The form submits to FormSubmit.co, a free service that forwards
+        form emails to your inbox. The FIRST time someone submits,
+        FormSubmit sends a one-time activation email to the address below.
+        Click the activation link and the form goes live.
+      -->
+      <form id="contactForm" action="https://formsubmit.co/nickyleonardis2@gmail.com" method="POST">
+        <input type="hidden" name="_subject" value="New message from your portfolio site" />
+        <input type="hidden" name="_captcha" value="false" />
+        <input type="hidden" name="_template" value="table" />
+        <input type="text" name="name" placeholder="Your Name" autocomplete="name" required />
+        <input type="email" name="email" placeholder="Your Email" autocomplete="email" required />
+        <textarea name="message" placeholder="Your Message" rows="5" required></textarea>
+        <button type="submit">Send Message</button>
+        <p class="form-status" id="formStatus" role="status"></p>
+      </form>
+    </div>
+  </section>
 
-    <script src="script.js"></script>
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2025 Nicholas Leonardis. All rights reserved.</p>
+    <p>Contact: (203) 556-6418 | <a href="mailto:nickyleonardis2@gmail.com">nickyleonardis2@gmail.com</a> | <a href="https://www.linkedin.com/in/nicholas-leonardis2" target="_blank" rel="noopener">LinkedIn</a></p>
+  </footer>
+
+  <script src="script.js"></script>
 </body>
 </html>

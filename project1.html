@@ -2,363 +2,85 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <style>
-        :root {
-  --primary-color: #FF0000;
-  --secondary-color: #1a1a1a;
-  --accent-color: white;
-}
-
-body {
-  margin: 0;
-  padding: 0;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  background-color: var(--accent-color);
-  color: var(--secondary-color);
-}
-
-header {
-  width: 100%;
-  background-color: var(--secondary-color);
-  color: white;
-  position: sticky;
-  top: 0;
-  z-index: 999;
-}
-
-.navbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 1rem 5%;
-  object-fit: cover;
-}
- .nav-links li a {
-  background-color: white;
-  color: black;
-  padding: 10px;
-  font-size: 18px;
-  display: inline-block;
-}
-
-.nav-toggle .hamburger {
-  width: 25px;
-  height: 3px;
-  background-color: white;
-  position: relative;
-}
-
-.nav-toggle .hamburger::before,
-.nav-toggle .hamburger::after {
-  content: '';
-  position: absolute;
-  width: 25px;
-  height: 3px;
-  background-color: white;
-  transition: 0.3s;
-}
-
-.nav-toggle .hamburger::before {
-  transform: translateY(-8px);
-}
-
-.nav-toggle .hamburger::after {
-  transform: translateY(8px);
-}
-
-.logo {
-  font-weight: bold;
-  font-size: 1.5rem;
-}
-
-.nav-links {
-  display: flex;
-  gap: 2rem;
-  list-style: none;
-}
-
-.nav-links li a {
-  background-color: white;
-  color: black;
-  padding: 0.6rem 1.2rem;
-  border-radius: 8px;
-  font-weight: bold;
-  text-decoration: none;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-.nav-links li a:hover {
-  transform: scale(1.05);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-}
-
-.hero {
-  position: relative;
-  width: 100%;
-  height: 50vh;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: black;
-  color: white;
-  text-align: center;
-  padding: 2rem;
-}
-
-.video-container {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 1;
-  filter: brightness(80%);
-}
-
-video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.hero-content {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1rem;
-}
-
-.hero img {
-  max-width: 100px;
-  border-radius: 50%;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
-}
-
-h2 {
-  font-size: 2.5rem;
-  margin-bottom: 0.5rem;
-}
-
-section {
-  padding: 3rem 5%;
-}
-
-section h3 {
-  color: var(--primary-color);
-  border-bottom: 2px solid var(--primary-color);
-  padding-bottom: 0.5rem;
-  margin-bottom: 1.5rem;
-}
-
-.project-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 2rem;
-}
-
-.card {
-  background-color: #f8f8f8;
-  color: var(--secondary-color);
-  padding: 1.5rem;
-  border-radius: 8px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  transition: transform 0.3s ease;
-}
-
-.card:hover {
-  transform: translateY(-5px);
-}
-
-form input,
-form textarea {
-  width: 100%;
-  padding: 1rem;
-  margin-top: 1rem;
-  border: 2px solid #ccc;
-  background-color: white;
-  color: var(--secondary-color);
-  font-family: inherit;
-}
-
-button[type="submit"] {
-  background-color: var(--primary-color);
-  color: white;
-  padding: 1rem 2rem;
-  border: none;
-  margin-top: 1rem;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
-}
-
-button[type="submit"]:hover {
-  background-color: #000000;
-}
-
-footer {
-  background-color: var(--secondary-color);
-  color: white;
-  text-align: center;
-  padding: 2rem 1rem;
-  font-size: 0.9rem;
-}
-
-@media (max-width: 768px) {
-  .nav-links {
-    display: flex;
-    background-color: var(--secondary-color);
-    position: sticky;
-    top: 0%;
-    right: 0;
-    width: 100px;
-    padding: .1rem;
-    
-  }
-  .nav-links li a {
-  background-color: white;
-  color: black;
-  padding: 10px;
-  font-size: 18px;
-  display: inline-block;
-}
-.nav-links li a:hover {
-  transform: scale(1.05);
-  box-shadow: 0 .5px 1px rgba(0, 0, 0, 0.2);
-}
-  .nav-links.active {
-    display: flex;
-  }
-
-  .nav-toggle {
-    display: block;
-  }
-
-}
-.navbar {
-      background-color: #1a1a1a;
-      color: white;
-    }
-    .nav-links a {
-      color: rgb(0, 0, 0) !important;
-    }
-
-@media (max-width: 480px) {
-  .nav-links {
-    display: flex;
-    background-color: var(--secondary-color);
-    position: sticky;
-    top: 0%;
-    right: 0;
-    width: 100px;
-    padding: .1rem;
-    
-  }
-  .nav-links li a {
-  background-color: white;
-  color: black;
-  padding: 10px;
-  font-size: 18px;
-  display: inline-block;
-}
-.nav-links li a:hover {
-  transform: scale(1.05);
-  box-shadow: 0 .5px 1px rgba(0, 0, 0, 0.2);
-}
-  .nav-links.active {
-    display: flex;
-  }
-
-  .nav-toggle {
-    display: block;
-  }
-
-.navbar {
-      background-color: #1a1a1a;
-      color: white;
-    }
-    .nav-links a {
-      color: rgb(0, 0, 0) !important;
-    }}
-
-
-  </style>
-  <title>Project 1 - Nicholas Leonardis</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blender Projects - Nicholas Leonardis</title>
+  <meta name="description" content="3D modeling and rendering projects created in Blender by Nicholas Leonardis." />
   <link rel="stylesheet" href="style.css" />
+  <style>
+    /* Page-specific styles */
+    .image-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+
+    .image-grid img {
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .video-wrapper {
+      padding: 0 5% 3rem;
+      display: flex;
+      justify-content: center;
+    }
+
+    .gallery-video {
+      width: 100%;
+      max-width: 720px;
+      height: auto;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+  </style>
 </head>
 <body>
   <!-- Header/Navigation -->
   <header id="mainHeader">
     <nav class="navbar">
-      <div class="logo">Blender Projects/ 3D modeling</div>
+      <div class="logo">Blender Projects / 3D Modeling</div>
       <ul class="nav-links">
-        <li><a href="index.html">Back to Projects</a></li>
+        <li><a href="index.html">&larr; Back to Portfolio</a></li>
       </ul>
     </nav>
   </header>
 
   <!-- Project Section -->
-  <section id="project" class="about">
+  <section id="project">
     <div class="container">
       <h3>Blender Projects</h3>
-      <p style="color: #000;">These are the highlights of my Blender projects, some scenes taking hours and multiple days to create. I modeled almost everything in these renders and used a few textures I found off of the internet. I started this as a hobby during the 2020 pandemic and found I really enjoyed it.
-</p>
+      <p>
+        These are the highlights of my Blender projects, some scenes taking hours and multiple days to create.
+        I modeled almost everything in these renders and used a few textures I found off of the internet.
+        I started this as a hobby during the 2020 pandemic and found I really enjoyed it.
+      </p>
 
       <!-- Image Gallery -->
       <div class="image-grid">
-        <img src="Sun.png" alt="Image 1" />
-        <img src="Bounce.png" alt="Image 2" />
-        <img src="Hike.png" alt="Image 3" />
+        <img src="Sun.png" alt="Sun scene rendered in Blender" loading="lazy" />
+        <img src="Bounce.png" alt="Light bounce scene rendered in Blender" loading="lazy" />
+        <img src="Hike.png" alt="Hike scene rendered in Blender" loading="lazy" />
       </div>
     </div>
-</section>
+  </section>
 
-  <!-- Add video to the grid -->
-  <video class="gallery-video" autoplay muted loop playsinline>
-    <source src="car.mp4" type="video/mp4"> 
-  </video>
-</div>
+  <!-- Video -->
+  <div class="video-wrapper">
+    <video class="gallery-video" autoplay muted loop playsinline>
+      <source src="car.mp4" type="video/mp4" />
+    </video>
+  </div>
 
   <!-- Footer -->
-  <footer style="background: #1a1a1a; color: white; padding: 2rem;">
+  <footer>
     <p>&copy; 2025 Nicholas Leonardis. All rights reserved.</p>
-    <a href="index.html" style="color: red;">← Back to Portfolio</a>
+    <p><a href="index.html">&larr; Back to Portfolio</a></p>
   </footer>
 
-  <style>
-    /* Red/Black/White Theme */
-    body {
-      background-color: white;
-      color: black;
-      font-family: Arial, sans-serif;
-    }
-
-    /* Responsive Image Grid */
-    .image-grid {
-      display: grid;
-      gap: 1.5rem;
-      margin-top: 2rem;
-    }
-    .image-grid img {
-      max-width: 90%;
-      border-radius: 10px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-    }
-     .gallery-video{
-      max-height: 60%;
-      max-width: 60%;
-      position: relative;
-      align-items: center;
-      left: 10%;
-    }
-
-    @media (max-width: 768px) {
-      .image-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-  </style>
+  <script src="script.js"></script>
 </body>
 </html>

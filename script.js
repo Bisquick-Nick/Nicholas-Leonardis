@@ -1,70 +1,78 @@
-// Simple form submission handler
-document.getElementById('contactForm').addEventListener('submit', function(e) {
-    e.preventDefault();
-    
-    // Get form data
-    const formData = new FormData(this);
-    const name = formData.get('name');
-    const email = formData.get('email');
-    const message = formData.get('message');
-
-    // Show success message (for demonstration)
-    alert(`Thank you, ${name}! I'll get back to you at ${email}`);
-
-    // Reset form
-    this.reset();
-});
-window.addEventListener('DOMContentLoaded', () => {
-  console.log("Site loaded!"); // Test if script runs on live site
-});
-let lastScrollTop = window.pageYOffset || document.documentElement.scrollTop;
-
-window.addEventListener('scroll', function() {
-  let currentScrollTop = window.pageYOffset || document.documentElement.scrollTop;
-  const header = document.getElementById('mainHeader');
-
-  if (currentScrollTop > lastScrollTop) {
-    // Scrolling down
-    header.classList.add('hidden');
-  } else {
-    // Scrolling up
-    header.classList.remove('hidden');
-  }
-
-  lastScrollTop = currentScrollTop;
-});
-
-// script.js
-
+// ============================================================
+// Portfolio scripts: header hide/show, smooth scroll, contact form
+// ============================================================
 document.addEventListener("DOMContentLoaded", () => {
-  const navToggle = document.querySelector(".nav-toggle");
-  const navLinks = document.querySelector(".nav-links");
-  let lastScrollTop = 0;
   const header = document.getElementById("mainHeader");
 
-  // Toggle mobile nav menu
-  navToggle.addEventListener("click", () => {
-    navLinks.classList.toggle("active");
-  });
-
-  // Scroll detection for header visibility
+  // ---- Header hide on scroll down / show on scroll up ----
+  let lastScrollTop = window.pageYOffset || document.documentElement.scrollTop;
   window.addEventListener("scroll", () => {
-    const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-    if (scrollTop > lastScrollTop) {
-      header.classList.add("hidden"); // scroll down
-    } else {
-      header.classList.remove("hidden"); // scroll up
-    }
-    lastScrollTop = scrollTop <= 0 ? 0 : scrollTop;
-  });
+    if (!header) return;
+    const currentScrollTop = window.pageYOffset || document.documentElement.scrollTop;
+    header.classList.toggle("hidden", currentScrollTop > lastScrollTop && currentScrollTop > 100);
+    lastScrollTop = currentScrollTop <= 0 ? 0 : currentScrollTop;
+  }, { passive: true });
 
-  // Smooth scroll
-  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+  // ---- Smooth scroll for in-page anchors ----
+  document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
     anchor.addEventListener("click", function (e) {
-      e.preventDefault();
-      document.querySelector(this.getAttribute("href")).scrollIntoView({
-        behavior: "smooth"
-      });
+      const target = document.querySelector(this.getAttribute("href"));
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: "smooth" });
+      }
     });
   });
+
+  // ---- Contact form (FormSubmit.co) ----
+  const form = document.getElementById("contactForm");
+  if (form) {
+    const statusEl = document.getElementById("formStatus");
+    const submitBtn = form.querySelector('button[type="submit"]');
+
+    form.addEventListener("submit", async function (e) {
+      e.preventDefault();
+
+      const name = (form.elements.name.value || "").trim();
+      const email = (form.elements.email.value || "").trim();
+      const message = (form.elements.message.value || "").trim();
+
+      if (!name || !email || !message) {
+        statusEl.textContent = "Please fill in all fields.";
+        statusEl.className = "form-status error";
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Sending...";
+      statusEl.textContent = "";
+      statusEl.className = "form-status";
+
+      try {
+        const response = await fetch("https://formsubmit.co/ajax/nickyleonardis2@gmail.com", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ name, email, message, _subject: "New message from your portfolio site" }),
+        });
+
+        if (response.ok) {
+          statusEl.textContent = `Thanks, ${name}! Your message has been sent — I'll get back to you at ${email}.`;
+          statusEl.className = "form-status success";
+          form.reset();
+        } else {
+          throw new Error("Server responded with " + response.status);
+        }
+      } catch (err) {
+        // Fallback: open the user's email client with everything pre-filled.
+        const subject = encodeURIComponent("Portfolio contact from " + name);
+        const body = encodeURIComponent(message + "\n\n— " + name + " (" + email + ")");
+        window.location.href = "mailto:nickyleonardis2@gmail.com?subject=" + subject + "&body=" + body;
+        statusEl.textContent = "Something went wrong sending directly — your email app should open instead.";
+        statusEl.className = "form-status error";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Send Message";
+      }
+    });
+  }
 });
