@@ -228,12 +228,13 @@ function drawPickup(it,sx,sh){
     ctx.fillText(letter,sx,by+bh*0.5);
     ctx.textAlign='start'; ctx.textBaseline='alphabetic';
   }
-  // Pickup prompt: a weapon crate in reach shows "Push <key> to pick up <name>"
-  if(WEAPONS[p.type] && state==='playing' && p.dropCd<=0){
+  // Pickup prompt: a weapon crate in reach shows "Press <key> to pick up <name>"
+  // NOTE: freshly spawned crates have no dropCd property, so use !(dropCd>0) — "undefined<=0" is false.
+  if(WEAPONS[p.type] && state==='playing' && !(p.dropCd>0)){
     const ddx=p.x-P.x, ddy=p.y-P.y;
     if(ddx*ddx+ddy*ddy<=0.85*0.85){
       const fs=Math.max(11,Math.min(16,(bh*0.45)|0));
-      const label='Push '+keyName(binds.swap)+' to pick up '+WEAPONS[p.type].name;
+      const label='Press '+keyName(binds.swap)+' to pick up '+WEAPONS[p.type].name;
       ctx.font='bold '+fs+'px monospace'; ctx.textAlign='center';
       const py=by-fs*1.1, tw=ctx.measureText(label).width;
       ctx.fillStyle='rgba(4,12,18,.78)'; ctx.fillRect(sx-tw/2-6, py-fs, tw+12, fs*1.7);
@@ -347,12 +348,13 @@ function drawGun(){
   if(wimg && wimg.width>0 && wimg.height>0){
     // custom view-model sprite (sprites/weapon_<weapon>.png) — scale the
     // sprite's non-transparent content region (not its empty transparent
-    // padding) to fill the gun box, anchored to the bottom of the box so the
-    // weapon sits at the bottom of the screen. Procedural art below remains
-    // the fallback for any weapon that has no sprite file.
+    // padding) to match the gun box HEIGHT, the same way the procedural
+    // guns do, so every weapon reads at the same size on screen. Fitting to
+    // min(gw/sw, gh/sh) instead let a wide/short sprite get clamped by the
+    // narrow box width and render tiny. Anchored to the bottom of the box.
     const bx=spriteBox('weapon_'+P.weapon);
     const sx0=bx?bx[0]:0, sy0=bx?bx[1]:0, sw=bx?bx[2]:wimg.width, sh=bx?bx[3]:wimg.height;
-    const scale=Math.min(gw/sw, gh/sh);
+    const scale=gh/sh;
     const dw=sw*scale, dh=sh*scale;
     ctx.drawImage(wimg, sx0, sy0, sw, sh, gx+(gw-dw)/2, gy+gh-dh, dw, dh);
   } else if(P.weapon==='launcher'){
