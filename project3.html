@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ZETA — Low‑End Shooter</title>
+<link rel="stylesheet" href="project3.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="vignette"></div>
+<div id="dmg"></div>
+
+<div class="hud">
+  <div class="mod tl">
+    <div class="label">HEALTH</div>
+    <div id="hpbar"><div id="hpfill"></div></div>
+    <div id="hpnum">100</div>
+  </div>
+  <div class="mod tr">
+    <div class="row"><span id="ammo">15</span><em id="ammoMax">/ 15</em></div>
+    <div id="reload"></div>
+    <div id="weapon">PISTOL</div>
+    <div id="wave">WAVE 1</div>
+    <div id="score">SCORE 0</div>
+  </div>
+  <div class="mod bl">
+    <div class="label">LOADOUT</div>
+    <div id="weapons"></div>
+    <div id="gren">GRENADES ×0</div>
+  </div>
+  <div class="mod bc">
+    <div class="label">CONTROLS</div>
+    <div class="ctl">
+      <span id="cMove">W A S D</span> move · <span id="cSprint">Shift</span> sprint<br>
+      <span id="cFire">Click / Space</span> fire<br>
+      <span id="cReload">R</span> reload · <span id="cMelee">F</span> melee · <span id="cGren">G</span> grenade<br>
+      <span id="cWeap">1 2 3</span> weapon slots of your loadout · <span id="cTrade">E</span> grab / swap a floor weapon (stand over it)<br>
+      <span id="cPause">P</span> pause
+    </div>
+  </div>
+  <div id="cross"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i></div>
+  <div id="hit"></div>
+  <div id="toast"></div>
+</div>
+
+<div id="touch" class="hidden">
+  <div id="look"></div>
+  <div id="joy"><div class="jknob"></div></div>
+  <div id="joy2"><div class="jknob"></div></div>
+  <div class="tbtn hidden" id="tFire">FIRE</div>
+  <div class="tbtn" id="tReload">RELOAD</div>
+  <div class="tbtn" id="tMelee">MELEE</div>
+  <div class="tbtn" id="tGren">GREN</div>
+  <div class="tbtn" id="tWeap">SWAP</div>
+  <div class="tbtn" id="tPause">II</div>
+  <div class="tbtn" id="tFull">⛶</div>
+</div>
+
+<div id="menu" class="screen">
+  <div class="card">
+    <h1>ZETA <span>SHOOTER</span></h1>
+    <p>A tiny first‑person arena shooter. Run, aim, and clear the waves.<br>You carry <b style="color:#bfe9f2">3 weapons</b> at a time, and keys <b style="color:#bfe9f2">1/2/3</b> select your loadout slots.<br>Floor weapon crates don't auto-pick — stand over a crate and press <b style="color:#bfe9f2">E</b> to <b style="color:#bfe9f2">grab</b> it, or (with a full loadout) <b style="color:#bfe9f2">swap</b> it for the weapon you're holding, Halo-style: your held weapon drops where the crate was, so it can be picked up again.</p>
+    <div class="btnrow">
+      <button class="btn" id="startBtn">▶&nbsp;&nbsp;PLAY</button>
+      <button class="btn ghost" id="menuSettingsBtn">KEY&nbsp;BINDS</button>
+      <a class="btn ghost" href="../index.html" style="text-decoration:none">◀&nbsp;&nbsp;PORTFOLIO</a>
+    </div>
+    <p style="margin-top:16px;font-size:12px;color:#6f97a1">Light build — no WebGL, no libraries. Runs fine without hardware acceleration.<br>On phones, touch controls (joystick + buttons) appear automatically — toggle them in settings.</p>
+  </div>
+</div>
+
+<div id="pause" class="screen hidden">
+  <div class="card">
+    <h1>PAUSED</h1>
+    <p>The wave is waiting for you.</p>
+    <div class="btnrow">
+      <button class="btn" id="resumeBtn">RESUME</button>
+      <button class="btn ghost" id="pauseSettingsBtn">KEY&nbsp;BINDS</button>
+      <button class="btn ghost" id="pauseMenuBtn">MENU</button>
+    </div>
+  </div>
+</div>
+
+<div id="settings" class="screen hidden">
+  <div class="card" style="max-width:560px">
+    <h1>KEY&nbsp;BINDS</h1>
+    <p>Click a key, then press the new one. <b>Esc</b> cancels. Binds are saved on this device.</p>
+    <div class="bindrows" id="bindRows"></div>
+    <div class="label" style="text-align:center;margin-top:20px;">TOUCH&nbsp;CONTROLS</div>
+    <p style="font-size:13px;">Joystick + on-screen buttons. <b>AUTO</b> = show only on touch devices.</p>
+    <div class="btnrow">
+      <button class="btn ghost" id="tAuto">AUTO</button>
+      <button class="btn ghost" id="tOn">ON</button>
+      <button class="btn ghost" id="tOff">OFF</button>
+    </div>
+    <div class="btnrow">
+      <button class="btn ghost" id="bindReset">RESET&nbsp;DEFAULTS</button>
+      <button class="btn" id="bindClose">DONE</button>
+    </div>
+  </div>
+</div>
+
+<div id="over" class="screen hidden">
+  <div class="card">
+    <h1>YOU&nbsp;DIED</h1>
+    <p>Waves cleared: <b id="overWave">0</b></p>
+    <div class="big" id="overScore">0</div>
+    <div class="btnrow">
+      <button class="btn" id="restartBtn">PLAY AGAIN</button>
+      <button class="btn ghost" id="overMenuBtn">BACK TO MENU</button>
+      <a class="btn ghost" href="../index.html" style="text-decoration:none">◀&nbsp;&nbsp;PORTFOLIO</a>
+    </div>
+  </div>
+</div>
+
+<div id="load">LOADING…</div>
+
+<script src="zeta-core.js"></script>
+<script src="zeta-actions.js"></script>
+<script src="zeta-input.js"></script>
+<script src="zeta-touch.js"></script>
+<script src="zeta-sprites.js"></script>
+<script src="zeta-render.js"></script>
+
+</body>
+</html>
